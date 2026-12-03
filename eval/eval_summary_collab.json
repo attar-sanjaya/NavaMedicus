@@ -1,0 +1,91 @@
+{
+  "itachi9604_41diseases": {
+    "raw_rows": 4920,
+    "dedup_rows": 304,
+    "weights_size_kb": 49.92,
+    "max_parity_diff": 2.1785824546594057e-06,
+    "cv_results": {
+      "dropout_0pct": {
+        "Jaccard Baseline": {
+          "top1_acc": 1.0,
+          "top3_acc": 1.0,
+          "macro_f1": 1.0,
+          "brier": 0.2062,
+          "ece": 0.4361,
+          "abstention_cov_at_0.45": 0.9112,
+          "abstention_acc_at_0.45": 1.0
+        },
+        "Random Forest (d=8)": {
+          "top1_acc": 0.9803,
+          "top3_acc": 0.9934,
+          "macro_f1": 0.973,
+          "brier": 0.5208,
+          "ece": 0.6594,
+          "abstention_cov_at_0.45": 0.3684,
+          "abstention_acc_at_0.45": 1.0
+        },
+        "L2 Logistic Regression": {
+          "top1_acc": 1.0,
+          "top3_acc": 1.0,
+          "macro_f1": 1.0,
+          "brier": 0.0444,
+          "ece": 0.1645,
+          "abstention_cov_at_0.45": 0.9901,
+          "abstention_acc_at_0.45": 1.0
+        }
+      },
+      "dropout_30pct": {
+        "Jaccard Baseline": {
+          "top1_acc": 0.9803,
+          "top3_acc": 1.0,
+          "macro_f1": 0.9799,
+          "brier": 0.508,
+          "ece": 0.6646,
+          "abstention_cov_at_0.45": 0.2039,
+          "abstention_acc_at_0.45": 1.0
+        },
+        "Random Forest (d=8)": {
+          "top1_acc": 0.9342,
+          "top3_acc": 0.9737,
+          "macro_f1": 0.9262,
+          "brier": 0.6624,
+          "ece": 0.7213,
+          "abstention_cov_at_0.45": 0.0592,
+          "abstention_acc_at_0.45": 1.0
+        },
+        "L2 Logistic Regression": {
+          "top1_acc": 0.9572,
+          "top3_acc": 0.9934,
+          "macro_f1": 0.9609,
+          "brier": 0.2788,
+          "ece": 0.4117,
+          "abstention_cov_at_0.45": 0.6678,
+          "abstention_acc_at_0.45": 0.9951
+        }
+      }
+    }
+  },
+  "ddxplus_external": {
+    "train_n": 30000,
+    "test_n": 30000,
+    "n_classes": 49,
+    "n_base_evidences": 223,
+    "top1_acc": 0.9939,
+    "top3_acc": 1.0,
+    "macro_f1": 0.9924,
+    "brier": 0.0119
+  },
+  "mimic_iv_ed_demo": {
+    "n_ed_stays": 222,
+    "n_with_acuity": 207,
+    "mean_news2_admitted_or_transfer": 1.66,
+    "mean_news2_home": 0.86,
+    "pct_red_flag_with_esi_1_or_2": 0.9444
+  },
+  "mendeley_dengue": {
+    "n_records": 1018,
+    "rule_plt_lt_150k_or_wbc_lt_4k_sensitivity": 0.9326,
+    "rule_plt_lt_150k_or_wbc_lt_4k_specificity": 0.9875,
+    "logreg_5fold_auroc": 0.9944
+  }
+}

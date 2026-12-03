@@ -1,0 +1,23 @@
+{
+  "name": "NavaMedicus: Offline-First Clinical Triage",
+  "short_name": "NavaMedicus",
+  "description": "Salus ubique, sine rete. Zero-server offline browser triage with differential symptom screening, 48h NEWS2 velocity, and local lab OCR.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8F8F0",
+  "theme_color": "#103048",
+  "icons": [
+    {
+      "src": "./assets/logo-mark-128.webp",
+      "sizes": "128x128",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/logo-mark.webp",
+      "sizes": "1024x1024",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

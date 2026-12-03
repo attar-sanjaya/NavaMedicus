@@ -1,0 +1,23 @@
+{
+  "freetext_symptom2disease_gretel": {
+    "train_n": 2053,
+    "test_n": 212,
+    "n_classes": 24,
+    "top1_acc": 0.9528,
+    "top3_acc": 0.9953,
+    "macro_f1": 0.953
+  },
+  "real_ktas_figshare": {
+    "n_patients": 16716,
+    "Hospitalization": {
+      "positive_rate": 0.2866,
+      "LogReg_5fold_auroc": 0.7651,
+      "RF_5fold_auroc": 0.7826
+    },
+    "ICU admission": {
+      "positive_rate": 0.0358,
+      "LogReg_5fold_auroc": 0.8661,
+      "RF_5fold_auroc": 0.8872
+    }
+  }
+}

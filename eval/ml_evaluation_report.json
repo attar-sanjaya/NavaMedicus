@@ -1,0 +1,119 @@
+{
+  "seed": 42,
+  "weights_size_kb": 69.74,
+  "parity_max_diff": 0.000277,
+  "kaggle_dataset": {
+    "raw_rows": 4961,
+    "unique_rows": 304,
+    "duplicate_ratio_pct": 93.87,
+    "n_classes": 41,
+    "n_features": 132,
+    "min_unique_per_class": 5,
+    "max_unique_per_class": 10
+  },
+  "kaggle_cv": {
+    "cv_folds": 5,
+    "baseline_jaccard_0drop": {
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "macro_f1": 1.0,
+      "brier_score": 0.0882,
+      "ece": 0.2746
+    },
+    "logreg_0drop": {
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "macro_f1": 1.0,
+      "brier_score": 0.0206,
+      "ece": 0.0823
+    },
+    "baseline_jaccard_30drop": {
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "macro_f1": 1.0,
+      "brier_score": 0.4016,
+      "ece": 0.6149
+    },
+    "logreg_30drop": {
+      "top1_accuracy": 0.9868,
+      "top3_recall": 1.0,
+      "macro_f1": 0.9868,
+      "brier_score": 0.1313,
+      "ece": 0.2693
+    },
+    "logreg_30drop_active3q": {
+      "top1_accuracy": 0.9901,
+      "top3_recall": 1.0,
+      "macro_f1": 0.9893,
+      "brier_score": 0.0471,
+      "ece": 0.1155
+    },
+    "baseline_jaccard_2sym_noisy": {
+      "top1_accuracy": 0.6711,
+      "top3_recall": 0.8947,
+      "macro_f1": 0.6498,
+      "brier_score": 0.8529,
+      "ece": 0.5725
+    },
+    "logreg_2sym_noisy": {
+      "top1_accuracy": 0.5855,
+      "top3_recall": 0.8158,
+      "macro_f1": 0.555,
+      "brier_score": 0.7227,
+      "ece": 0.3715
+    },
+    "logreg_2sym_noisy_active3q": {
+      "top1_accuracy": 0.7862,
+      "top3_recall": 0.9046,
+      "macro_f1": 0.7869,
+      "brier_score": 0.3975,
+      "ece": 0.2818
+    },
+    "hardest_classes_30drop": [
+      {
+        "disease": "Fungal infection",
+        "accuracy": 0.8,
+        "unique_samples": 5
+      },
+      {
+        "disease": "Hepatitis C",
+        "accuracy": 0.857,
+        "unique_samples": 7
+      },
+      {
+        "disease": "Chronic cholestasis",
+        "accuracy": 0.875,
+        "unique_samples": 8
+      },
+      {
+        "disease": "hepatitis A",
+        "accuracy": 0.889,
+        "unique_samples": 9
+      },
+      {
+        "disease": "(vertigo) Paroymsal  Positional Vertigo",
+        "accuracy": 1.0,
+        "unique_samples": 7
+      }
+    ]
+  },
+  "mimic_iv_ed_validation": {
+    "ed_stays_evaluated": 199,
+    "news2_ge3_count": 42,
+    "admitted_rate_when_news2_ge3": 0.857,
+    "admitted_rate_when_news2_lt3": 0.605,
+    "high_acuity_esi1_2_count": 107,
+    "news2_ge3_sensitivity_on_esi1_2": 0.308,
+    "multi_vital_stays": 191,
+    "trajectory_deterioration_stays": 59,
+    "trajectory_deterioration_admitted_rate": 0.678
+  },
+  "dengue_mendeley_validation": {
+    "total_records": 1018,
+    "dengue_positive": 697,
+    "dengue_negative": 321,
+    "rule_sensitivity_on_positive": 0.8953,
+    "rule_specificity_on_negative": 0.9875,
+    "rule_ppv": 0.9936
+  }
+}

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-text="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data:;">
+  <meta name="theme-color" content="#146E74">
+  <meta name="description" content="NavaMedicus: Salus ubique, sine rete. Offline clinical triage combining 41-condition screening, 48h NEWS2 velocity, and local lab OCR.">
+  <title>NavaMedicus: Offline Clinical Triage</title>
+  <link rel="icon" href="./assets/logo-mark-128.webp" type="image/webp">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css?v=40">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="topbar" role="banner">
+    <div class="container topbar-inner">
+      <a class="brand" href="./index.html" id="brand-home-link" aria-label="NavaMedicus home">
+        <img src="./assets/logo-mark-128.webp" alt="NavaMedicus" width="32" height="32" class="brand-photo">
+        <span class="brand-stack">
+          <span class="brand-name"><span class="brand-nava">Nava</span><span class="brand-medicus">Medicus</span></span>
+          <span class="brand-sub">OFFLINE CLINICAL TRIAGE</span>
+        </span>
+      </a>
+
+      <nav class="nav-center" aria-label="Primary navigation">
+        <a href="#mode-choice" id="nav-modes-link" class="nav-ctrl nav-link" data-i18n="navModes">Triage Modes</a>
+        <a href="#handover-band" id="nav-handover-link" class="nav-ctrl nav-link" data-i18n="navHandover">Handover</a>
+        <a href="#standards-band" id="nav-standards-link" class="nav-ctrl nav-link" data-i18n="navStandards">Standards</a>
+        <a href="#research-heading" id="nav-valid-link" class="nav-ctrl nav-link" data-i18n="navValid">Validation</a>
+        <a href="#about-band" id="nav-about-link" class="nav-ctrl nav-link" data-i18n="navAbout">About</a>
+      </nav>
+
+      <div class="topbar-controls">
+        <button type="button" id="btn-lang" class="nav-ctrl" aria-label="Switch language">ID / EN</button>
+        <button type="button" id="btn-theme" class="nav-ctrl" aria-pressed="false" aria-label="Toggle dark theme">Dark</button>
+        <button type="button" id="btn-text-size" class="nav-ctrl" aria-pressed="false" aria-label="Toggle larger text">Aa+</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+    <div id="landing-view" class="landing-view">
+      
+      <section class="ef-hero" aria-labelledby="hero-title">
+        <div class="container ef-hero-inner">
+          <div class="ef-hero-copy">
+            <h1 id="hero-title" class="ef-hero-title" data-i18n="heroTitle">Free clinical triage that is standardized and works offline.</h1>
+            <p class="ef-hero-sub" data-i18n="heroSubtitle">Run NavaMedicus symptom, vital sign, and blood lab checks directly in your browser. Anytime and anywhere, with zero internet required.</p>
+            <div class="ef-hero-actions">
+              <a href="#mode-choice" class="ef-pill-btn" data-i18n="heroPrimaryCta">Start your triage check</a>
+              <a href="#research-heading" class="ef-hero-link" data-i18n="heroSecondaryCta">Audit clinical evidence</a>
+            </div>
+            <p class="ef-hero-note">
+              <strong data-i18n="safetyStrong">Pre-consultation aid, not a diagnosis.</strong>
+              <span data-i18n="safetyBody">0 B leaves your device. Seek emergency care immediately for chest pain, severe breathlessness, or bleeding.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="mode-choice" class="ef-section ef-white" aria-labelledby="mode-heading">
+        <div class="container">
+          <div class="ef-section-head">
+            <h2 id="mode-heading" class="ef-h2" data-i18n="modeHeading">Choose your clinical triage check</h2>
+            <p class="ef-lead" data-i18n="modeSub">Pick instant screening under 200 KB for 2G clinics, or cache the complete NLP + Lab OCR suite once offline.</p>
+          </div>
+
+          <div class="mode-grid">
+            <article class="mode-card mode-quick">
+              <div class="k-ico-wrap" aria-hidden="true">
+                <svg class="k-ico k-ico-pulse" viewBox="0 0 36 36" fill="none">
+                  <rect class="k-back" x="4" y="6" width="28" height="24" rx="8"/>
+                  <rect class="k-front" x="7" y="9" width="22" height="18" rx="5"/>
+                  <path class="k-ecg" d="M9.5 18h4.2l2.1-4.8 3.1 9.2 2.2-4.4h5.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3 class="mode-name" data-i18n="quickTitle">Quick Offline Check</h3>
+              <p class="mode-desc" data-i18n="quickDesc">Start with a quick check of your symptoms and vitals. Ranked against 41 deduplicated clinical profiles and NEWS2 rules. No payment. No account. No extra download. Start right now.</p>
+              <ul class="mode-list">
+                <li data-i18n="quickItem1">132 symptoms + entropy follow-up questions</li>
+                <li data-i18n="quickItem2">Honest Abstention when evidence is sparse</li>
+                <li data-i18n="quickItem3">NEWS2 vitals + 48h local deterioration log</li>
+                <li data-i18n="quickItem4">Manual blood lab checks &amp; PDF handover</li>
+              </ul>
+              <button type="button" id="btn-enter-quick" class="btn-secondary btn-full mode-btn" data-i18n="quickBtn">Start Quick Check</button>
+            </article>
+
+            <article class="mode-card mode-full">
+              <div class="k-ico-wrap" aria-hidden="true">
+                <svg class="k-ico k-ico-scan" viewBox="0 0 36 36" fill="none">
+                  <rect class="k-back" x="5" y="5" width="26" height="26" rx="8"/>
+                  <rect class="k-front" x="10" y="7" width="16" height="22" rx="3.5"/>
+                  <path class="k-doc-lines" d="M13.5 13h9M13.5 17.5h6.5M13.5 22h8" stroke-linecap="round"/>
+                  <rect class="k-scan-bar" x="8" y="11" width="20" height="2.4" rx="1.2"/>
+                </svg>
+              </div>
+              <h3 class="mode-name" data-i18n="fullTitle">Complete Triage &amp; Lab OCR</h3>
+              <p class="mode-desc" data-i18n="fullDesc">Run our complete assessment with free-text symptom NLP and offline blood lab slip OCR to generate a structured A4 clinical handover PDF for your physician.</p>
+              <ul class="mode-list">
+                <li data-i18n="fullItem1">Everything in Quick Offline Check</li>
+                <li data-i18n="fullItem2">Tier 2 TF-IDF free-text complaint matcher (24 classes)</li>
+                <li data-i18n="fullItem3">Self-hosted Wasm Tesseract OCR (ID / EN lab slips)</li>
+                <li data-i18n="fullItem4">Verbatim OCR trace line + manual edit confirmation</li>
+              </ul>
+              <button type="button" id="btn-enter-full" class="btn-primary btn-full mode-btn" data-i18n="fullBtn">Enable Pack &amp; Start Full Triage</button>
+              <p id="landing-tier-feedback" class="action-feedback" role="status" aria-live="polite"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="handover-band" class="ef-section ef-surface" aria-labelledby="handover-heading">
+        <div class="container handover-split">
+          <div>
+            <h2 id="handover-heading" class="ef-h2" data-i18n="handoverTitle">Clinical handover ready for your doctor.</h2>
+            <p class="ef-lead" data-i18n="handoverLead">Generate an A4 Print-to-PDF summary capturing your 48-hour vital trajectory, verified platelet/WBC counts, and triggered red flags cleanly offline.</p>
+          </div>
+          <div class="handover-pillars">
+            <div class="pillar-item">
+              <strong data-i18n="pil1Title">Zero-cost rural access</strong>
+              <p data-i18n="pil1Body">Tier 1 installs under 200 KB for intermittent 2G regions, removing cost and account barriers before clinical visits.</p>
+            </div>
+            <div class="pillar-item">
+              <strong data-i18n="pil2Title">48-hour trend detection</strong>
+              <p data-i18n="pil2Body">Tracks SpO2 drops and rising pulse locally across repeated check-ins to catch deterioration early.</p>
+            </div>
+            <div class="pillar-item">
+              <strong data-i18n="pil3Title">Verifiable lab reading</strong>
+              <p data-i18n="pil3Body">Displays verbatim matched text lines beside editable lab boxes so blurry slips are always human-checked.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="standards-band" class="ef-section ef-white" aria-labelledby="standards-heading">
+        <div class="container">
+          <div class="ef-section-head">
+            <h2 id="standards-heading" class="ef-h2" data-i18n="standardsTitle">Benchmarked against clinical standards</h2>
+            <p class="ef-lead" data-i18n="standardsSub">Calibrated vitals, deduplicated symptom data, and real dengue hematology cohorts rather than black-box guesses.</p>
+          </div>
+          <div class="standards-grid">
+            <div class="std-item">
+              <div class="k-ico-wrap" aria-hidden="true">
+                <svg class="k-ico k-ico-heart" viewBox="0 0 36 36" fill="none">
+                  <path class="k-back" d="M18 4l11 4.4v8.8c0 7.1-4.6 12.6-11 14.8C11.6 29.8 7 24.3 7 17.2V8.4L18 4z"/>
+                  <path class="k-heart" d="M18 24.2s-5.8-3.6-5.8-7.7a3.3 3.3 0 0 1 5.8-2.1 3.3 3.3 0 0 1 5.8 2.1c0 4.1-5.8 7.7-5.8 7.7z" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3 data-i18n="std1Title">Aligned to WHO / NEWS2</h3>
+              <p data-i18n="std1Body">Vitals map directly to Royal College of Physicians NEWS2 acuity gates, validated on 222 MIMIC-IV-ED hospital stays (94.44% ESI &le; 2 capture).</p>
+            </div>
+            <div class="std-item">
+              <div class="k-ico-wrap" aria-hidden="true">
+                <svg class="k-ico k-ico-check" viewBox="0 0 36 36" fill="none">
+                  <rect class="k-back-shift" x="5" y="9" width="20" height="20" rx="6"/>
+                  <rect class="k-front" x="10" y="6" width="20" height="20" rx="6"/>
+                  <path class="k-tick" d="M15.2 16.2l3.1 3.1 6.5-6.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3 data-i18n="std2Title">Deduplicated &amp; Honest</h3>
+              <p data-i18n="std2Body">Stripped 93.87% duplicate Kaggle rows prior to 5-fold CV (95.7% Top-1 under 30% dropout). Sparse inputs trigger Honest Abstention.</p>
+            </div>
+            <div class="std-item">
+              <div class="k-ico-wrap" aria-hidden="true">
+                <svg class="k-ico k-ico-drop" viewBox="0 0 36 36" fill="none">
+                  <circle class="k-back" cx="18" cy="18" r="14"/>
+                  <path class="k-drop" d="M18 8.5c-3.8 5.2-6.5 8.5-6.5 11.8a6.5 6.5 0 1 0 13 0c0-3.3-2.7-6.6-6.5-11.8z" stroke-linejoin="round"/>
+                  <path class="k-drop-fill" d="M14 21.5a4 4 0 0 0 8 0c0-.9-.4-1.9-1-2.9l-6 .4c-.6.9-1 1.7-1 2.5z"/>
+                </svg>
+              </div>
+              <h3 data-i18n="std3Title">Mendeley Dengue Rules</h3>
+              <p data-i18n="std3Body">Deterministic Plt &lt; 150k or WBC &lt; 4k gates scored 93.3% sensitivity and 98.8% specificity across 1,018 clinical dengue records (AUROC 0.994).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="ef-section ef-surface ef-validation" aria-labelledby="research-heading">
+        <div class="container">
+          <div class="ef-val-top">
+            <div>
+              <h2 id="research-heading" class="ef-h2">Validation &amp; Failure Boundaries</h2>
+              <p class="ef-lead">Audited on deduplicated symptom profiles, MIMIC-IV-ED (222 stays), and Mendeley Dengue (1,018 real patients). Triggers Honest Abstention outside 41 curated conditions.</p>
+              <a href="./eval.html" class="ef-val-readmore">Run the 25-slip browser OCR benchmark</a>
+            </div>
+            <div class="ef-val-hero-stat">
+              <span class="ef-val-num num-tab">99.4%</span>
+              <span class="ef-val-hero-label">DDXPlus Top-1<br><small>30k test &middot; Brier 0.012</small></span>
+            </div>
+          </div>
+
+          <div class="ef-val-metrics">
+            <div class="ef-val-stat">
+              <div class="ef-val-num num-tab">95.7%</div>
+              <p class="ef-val-label">itachi9604 L2 LogReg (30% dropout, 5-fold)</p>
+              <span class="ef-val-accent">99.3% Top-3 &middot; TF-IDF 93.9% &rarr;</span>
+            </div>
+            <div class="ef-val-stat">
+              <div class="ef-val-num num-tab">0.994</div>
+              <p class="ef-val-label">Mendeley Dengue AUROC (1,018 patients)</p>
+              <span class="ef-val-accent">MIMIC Red-Flag ESI &le; 2: 94.44% &rarr;</span>
+            </div>
+            <div class="ef-val-stat">
+              <div class="ef-val-num num-tab">100%</div>
+              <p class="ef-val-label">Browser OCR exact match (25 bilingual slips)</p>
+              <span class="ef-val-accent">721 ms mean &middot; Tier 1 &lt; 200 KB &rarr;</span>
+            </div>
+          </div>
+
+          <div class="ef-val-limits" aria-label="Honest limitations">
+            <div>
+              <strong>Initial Pack (~6 MB)</strong>
+              <p>Tier 2 NLP + Wasm OCR needs one initial connection; Tier 1 works on 2G.</p>
+            </div>
+            <div>
+              <strong>Bounded Scope (41)</strong>
+              <p>24 NLP classes; triggers Honest Abstention rather than guessing out of scope.</p>
+            </div>
+            <div>
+              <strong>Simulated Profiles</strong>
+              <p>itachi9604 &amp; DDXPlus are synthetic; real cohorts are MIMIC-IV-ED &amp; Mendeley.</p>
+            </div>
+            <div>
+              <strong>OCR Photo Sensitivity</strong>
+              <p>Blur, tilt, or handwriting lowers accuracy; editable fields stay mandatory.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="about-band" class="ef-section ef-white" aria-labelledby="about-heading">
+        <div class="container handover-split">
+          <div>
+            <h2 id="about-heading" class="ef-h2">About NavaMedicus</h2>
+            <p class="ef-lead">Built for walk-in lab patients and low-signal clinics. Every symptom check, NEWS2 vital rule, and lab OCR parse runs 100% locally in your browser.</p>
+          </div>
+          <div class="handover-pillars">
+            <div class="pillar-item">
+              <strong>Salus ubique, sine rete</strong>
+              <p>Tier 1 core installs under 200 KB with strict CSP <code>connect-src 'self'</code> so zero patient data ever leaves the device.</p>
+            </div>
+            <div class="pillar-item">
+              <strong>Pre-consultation, not diagnosis</strong>
+              <p>Structures complaints, 48h vital trends, and lab slips into a clear A4 handover before you see a clinician.</p>
+            </div>
+            <div class="pillar-item">
+              <strong>Open clinical provenance</strong>
+              <p>Audited on MIMIC-IV-ED, Mendeley Dengue, DDXPlus, and itachi9604 with explicit Honest Abstention.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    
+    <section id="workspace-view" class="workspace-view container" hidden aria-label="Interactive triage chart">
+      <div class="workspace-bar">
+        <div class="workspace-bar-left">
+          <button type="button" id="btn-back-landing" class="nav-ctrl back-btn" data-i18n="backLandingBtn">&larr; Switch Triage Mode</button>
+          <span id="active-mode-label" class="quiet-meta">Quick Offline Mode (Tier 1)</span>
+        </div>
+
+        <button type="button" id="btn-reset" class="link-action" data-i18n="resetBtn">Clear all</button>
+      </div>
+
+      <div class="cockpit-grid">
+        <div class="chart-sheet">
+          <div class="chart-status-bar" aria-label="Current chart counts">
+            <span><strong id="tel-symptoms" class="num-tab">0</strong> <span data-i18n="telSymptoms">symptoms</span></span>
+            <span><strong id="tel-news2" class="num-tab">0</strong> <span data-i18n="telNews2">vital risk</span></span>
+            <span><strong id="tel-trend" class="num-tab">0</strong> <span data-i18n="telTrend">trend alerts</span></span>
+            <span><strong class="num-tab">0 B</strong> <span data-i18n="telPrivacy">uploaded</span></span>
+          </div>
+
+          <div class="tier-strip" aria-label="Offline storage mode">
+            <span id="tier-status-text" class="tier-status-text">Tier 1 Quick Offline Active (&lt;200 KB core).</span>
+            <button type="button" id="btn-download-tier2" class="link-action">Enable Extensive Pack (~6 MB: Free-Text NLP + OCR)</button>
+          </div>
+
+          <section class="chart-section" aria-labelledby="step1-heading">
+            <h2 id="step1-heading" class="section-heading" data-i18n="step1Title">I. Presenting Symptoms</h2>
+            <p class="section-lead" data-i18n="step1Desc">Describe complaints in English or Indonesian, or choose from 132 clinical symptoms.</p>
+
+            <label class="field-label" for="complaint-text" data-i18n="complaintLabel">Describe complaint</label>
+            <div class="input-row input-row-story">
+              <textarea id="complaint-text" class="input-field complaint-box" rows="3" placeholder="demam tinggi, mual, nyeri belakang mata..." autocomplete="off"></textarea>
+              <button type="button" id="btn-match-text" class="btn-secondary" data-i18n="matchBtn">Match</button>
+            </div>
+
+            <label class="field-label" for="symptom-search" data-i18n="searchSymLabel">Filter symptom list</label>
+            <input id="symptom-search" class="input-field" type="search" placeholder="Search fever, cough, chest pain, rash" autocomplete="off">
+
+            <div id="symptom-suggestions" class="chip-pool" aria-label="Symptom suggestions"></div>
+
+            <div class="selected-wrap">
+              <span class="field-label"><span data-i18n="selectedWord">Recorded symptoms</span> (<span id="selected-count" class="num-tab">0</span>)</span>
+              <div id="selected-chips" class="chip-pool"></div>
+            </div>
+
+            <div id="active-q-box" class="followup-block" aria-live="polite">
+              <div class="followup-head">
+                <h3 class="sub-heading" data-i18n="activeQTitle">Follow-up Questions</h3>
+                <span class="quiet-meta" id="entropy-badge">Entropy reduction</span>
+              </div>
+              <p class="muted-sm" id="active-q-hint" data-i18n="activeQHint">Add at least 1 symptom to surface disambiguating questions.</p>
+              <div id="active-q-list" class="active-q-list"></div>
+            </div>
+          </section>
+
+          <section class="chart-section" aria-labelledby="step2-heading">
+            <div class="section-row-head">
+              <div>
+                <h2 id="step2-heading" class="section-heading" data-i18n="step2Title">II. Vital Signs &amp; 48h Trajectory</h2>
+                <p class="section-lead" data-i18n="step2Desc">Scored with WHO / NEWS2 thresholds and saved locally for trend velocity.</p>
+              </div>
+              <span id="bmi-badge" class="quiet-meta num-tab">BMI: n/a</span>
+            </div>
+
+            <div class="vitals-grid">
+              <div class="field-group">
+                <label class="field-label" for="v-weight">Weight (kg)</label>
+                <input id="v-weight" class="input-field num-tab" type="number" inputmode="decimal" step="0.1" placeholder="64">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="v-height">Height (cm)</label>
+                <input id="v-height" class="input-field num-tab" type="number" inputmode="decimal" step="0.5" placeholder="170">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="v-temp">Temperature (°C)</label>
+                <input id="v-temp" class="input-field num-tab" type="number" inputmode="decimal" step="0.1" placeholder="36.8">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="v-hr">Pulse / HR (bpm)</label>
+                <input id="v-hr" class="input-field num-tab" type="number" inputmode="numeric" placeholder="78">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="v-sbp">Systolic BP (mmHg)</label>
+                <input id="v-sbp" class="input-field num-tab" type="number" inputmode="numeric" placeholder="118">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="v-dbp">Diastolic BP (mmHg)</label>
+                <input id="v-dbp" class="input-field num-tab" type="number" inputmode="numeric" placeholder="76">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="v-spo2">SpO2 (%)</label>
+                <input id="v-spo2" class="input-field num-tab" type="number" inputmode="numeric" placeholder="98">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="v-rr">Resp. Rate (/min)</label>
+                <input id="v-rr" class="input-field num-tab" type="number" inputmode="numeric" placeholder="16">
+              </div>
+            </div>
+
+            <div class="checkin-actions">
+              <button type="button" id="btn-save-checkin" class="btn-secondary" data-i18n="saveCheckinBtn">Save Check-in</button>
+              <button type="button" id="btn-clear-history" class="link-action" data-i18n="clearHistBtn">Clear history</button>
+            </div>
+
+            <div id="history-panel" class="history-panel">
+              <div class="followup-head">
+                <h3 class="sub-heading" data-i18n="historyTitle">Recent 48h Check-ins</h3>
+                <span id="history-count" class="quiet-meta num-tab">0 entries</span>
+              </div>
+              <div id="history-list" class="history-list"></div>
+            </div>
+          </section>
+
+          <section class="chart-section chart-section-last" aria-labelledby="step3-heading">
+            <h2 id="step3-heading" class="section-heading" data-i18n="step3Title">III. Blood Lab OCR &amp; Review</h2>
+            <p class="section-lead" data-i18n="step3Desc">Reads photos offline in Wasm. Confirm each value against the verbatim line below.</p>
+
+            <div class="ocr-upload-box">
+              <label class="btn-primary upload-label" for="lab-file-input" data-i18n="uploadLabBtn">Upload Lab Photo</label>
+              <input id="lab-file-input" type="file" accept="image/*" capture="environment" hidden>
+              <button type="button" id="btn-sample-lab" class="btn-secondary" data-i18n="sampleLabBtn">Test Built-In Lab Slip</button>
+            </div>
+
+            <div id="ocr-status-row" class="ocr-status" hidden>
+              <span id="ocr-status-text">Initializing offline OCR...</span>
+              <progress id="ocr-progress" value="0" max="100"></progress>
+            </div>
+
+            <div id="ocr-warning" class="ocr-warning" hidden role="alert"></div>
+
+            <div class="labs-grid">
+              <div class="field-group">
+                <label class="field-label" for="l-hb">Hemoglobin / Hb (g/dL)</label>
+                <input id="l-hb" class="input-field num-tab" type="number" inputmode="decimal" step="0.1" placeholder="13.5">
+                <span class="verbatim-trace" id="trace-hb">OCR trace: none yet</span>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="l-plt">Platelets / Trombosit (/uL)</label>
+                <input id="l-plt" class="input-field num-tab" type="number" inputmode="numeric" step="100" placeholder="220000">
+                <span class="verbatim-trace" id="trace-plt">OCR trace: none yet</span>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="l-wbc">WBC / Leukosit (/uL)</label>
+                <input id="l-wbc" class="input-field num-tab" type="number" inputmode="numeric" step="100" placeholder="7200">
+                <span class="verbatim-trace" id="trace-wbc">OCR trace: none yet</span>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="l-glu">Glucose / GDS (mg/dL)</label>
+                <input id="l-glu" class="input-field num-tab" type="number" inputmode="numeric" step="1" placeholder="98">
+                <span class="verbatim-trace" id="trace-glu">OCR trace: none yet</span>
+              </div>
+            </div>
+
+            <details class="raw-ocr-details">
+              <summary data-i18n="rawOcrToggle">Inspect full OCR transcript</summary>
+              <pre id="ocr-raw-text" class="ocr-raw-pre">No lab image scanned yet.</pre>
+            </details>
+          </section>
+        </div>
+
+        <aside class="monitor-col" aria-label="Triage assessment and handover">
+          <div class="monitor-panel">
+            <div class="monitor-head-plain">
+              <span class="monitor-title-plain" data-i18n="triageStatusLabel">Triage Assessment</span>
+            </div>
+
+            <div id="urgency-banner" class="acuity-card tier-routine" role="status" aria-live="polite">
+              <div class="acuity-top">
+                <div class="acuity-heading-wrap">
+                  <span class="acuity-kicker" data-i18n="acuityKicker">Recommended action</span>
+                  <h2 id="urgency-title" class="acuity-title">Routine monitor</h2>
+                </div>
+                <svg id="urgency-shape" class="acuity-emblem" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+                  <circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                  <path d="M10.2 14.3l2.6 2.6 5.2-5.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="acuity-meter" aria-hidden="true">
+                <span class="acuity-seg seg-routine"></span>
+                <span class="acuity-seg seg-prompt"></span>
+                <span class="acuity-seg seg-urgent"></span>
+              </div>
+              <p id="urgency-sub" class="acuity-sub">No acute vital or lab red flags detected.</p>
+            </div>
+
+            <div class="monitor-body">
+              <div class="summary-block">
+                <h3 class="summary-h3" data-i18n="triggersHeading">Clinical Red Flags &amp; Trend Signals</h3>
+                <ul id="trigger-list" class="trigger-list">
+                  <li class="muted-sm">Enter symptoms, vitals, or lab numbers to evaluate.</li>
+                </ul>
+              </div>
+
+              <div class="summary-block">
+                <h3 class="summary-h3" data-i18n="diffHeading">Differential Screening</h3>
+                <div id="differential-box" class="differential-box">
+                  <p class="muted-sm">Honest Abstention active: select at least 2 symptoms for differential ranking.</p>
+                </div>
+              </div>
+
+              <div class="summary-actions">
+                <button type="button" id="btn-print-pdf" class="btn-primary btn-full" data-i18n="printPdfBtn">Save PDF Handover</button>
+                <div class="action-split">
+                  <button type="button" id="btn-copy-summary" class="btn-secondary" data-i18n="copyBtn">Copy Summary</button>
+                  <button type="button" id="btn-download-typst" class="btn-secondary" data-i18n="downloadTypBtn">Download main.typ</button>
+                </div>
+                <p id="action-feedback" class="action-feedback" role="status" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="print-only-sheet" id="print-sheet" aria-hidden="true"></section>
+  </main>
+
+  
+  <footer id="footer-band" class="ef-footer">
+    <section id="closing-cta-band" class="ef-closing-cta" aria-labelledby="closing-cta-title">
+      <div class="container closing-inner">
+        <div>
+          <h2 id="closing-cta-title" class="closing-title" data-i18n="closingTitle">Ready to check symptoms or walk-in lab results?</h2>
+          <p class="closing-sub" data-i18n="closingSub">Choose fast 2G screening now or enable the full offline lab OCR suite in one click.</p>
+        </div>
+        <div class="closing-btns">
+          <button type="button" id="btn-closing-quick" class="ef-pill-btn" data-i18n="quickBtn">Start Quick Check</button>
+          <button type="button" id="btn-closing-full" class="ef-pill-outline" data-i18n="fullBtn">Enable Pack &amp; Start Full Triage</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="container ef-footer-grid">
+      <div class="ef-footer-brand">
+        <div class="ef-footer-logo"><strong>NavaMedicus</strong> · <em>Salus ubique, sine rete.</em></div>
+        <p data-i18n="footerTag">Zero-server offline pre-consultation triage PWA for walk-in lab patients and low-signal clinics.</p>
+      </div>
+
+      <div class="ef-footer-col">
+        <h4 data-i18n="footerCol1">Triage Modes</h4>
+        <a href="#mode-choice" class="footer-link" id="foot-quick" data-i18n="quickTitle">Quick Offline Check</a>
+        <a href="#mode-choice" class="footer-link" id="foot-full" data-i18n="fullTitle">Complete Triage &amp; Lab OCR</a>
+        <a href="#handover-band" class="footer-link" data-i18n="navHandover">Handover</a>
+      </div>
+
+      <div class="ef-footer-col">
+        <h4 data-i18n="footerCol2">Evidence &amp; Benchmarks</h4>
+        <a href="#research-heading" class="footer-link">itachi9604 &amp; DDXPlus</a>
+        <a href="#research-heading" class="footer-link">MIMIC-IV-ED Demo v2.2</a>
+        <a href="#research-heading" class="footer-link">Mendeley Dengue Labs</a>
+        <a href="./eval.html" class="footer-link">25-Slip Wasm OCR Benchmark</a>
+      </div>
+
+      <div class="ef-footer-col">
+        <h4 data-i18n="footerCol3">Offline Stack</h4>
+        <a href="#standards-band" class="footer-link">Tier 1 PWA (&lt;200 KB)</a>
+        <a href="#standards-band" class="footer-link">CSP connect-src 'self'</a>
+        <a href="#handover-band" class="footer-link">Typst 0.15.1 Handover</a>
+      </div>
+    </div>
+    <div class="container ef-footer-bottom">
+      <span>Datasets: itachi9604, DDXPlus, MIMIC-IV-ED Demo v2.2, Mendeley Dengue, Symptom2Disease, Gretel</span>
+      <span>0 B transmitted · Pre-consultation aid, not a medical diagnosis.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js?v=40"></script>
+</body>
+</html>

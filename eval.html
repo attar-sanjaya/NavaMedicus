@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data:;">
+  <title>NavaMedicus OCR Benchmark</title>
+  <link rel="icon" href="./assets/logo-mark.webp" type="image/webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./vendor/tesseract/tesseract.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo-mark.webp" alt="NavaMedicus" width="32" height="32" class="brand-photo">
+        <span class="brand-name"><span class="brand-nava">Nava</span><span class="brand-medicus">Medicus</span></span>
+        <span class="brand-motto">Offline Browser OCR Benchmark</span>
+      </a>
+      <a href="./index.html" class="btn-outline-pill">Back to Triage Chart</a>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <section class="chart-sheet">
+      <h1 class="section-heading">25-Sample Bilingual Lab Slip OCR Benchmark</h1>
+      <p class="section-lead">Generates 25 varied Indonesian and English lab slips (comma decimals like <code>11,2</code>, thousands dots like <code>88.000</code>, <code>10^3/uL</code> shorthand, tilt, shadow gradients, and blur) and runs the exact offline <code>ocr_engine.js</code> Wasm pipeline.</p>
+
+      <div class="ocr-upload-box">
+        <button type="button" id="btn-run-bench" class="btn-primary">Run 25-Image Offline Benchmark</button>
+        <button type="button" id="btn-download-json" class="btn-secondary" disabled>Download Benchmark JSON</button>
+      </div>
+      <p id="bench-status" class="muted-sm">Ready.</p>
+
+      <div id="bench-summary" class="chart-status-bar" style="margin-top:14px;" hidden>
+        <span>Parameter Exact Match: <strong id="m-exact" class="num-tab">n/a</strong></span>
+        <span>Red-Flag Tier Match: <strong id="m-flag" class="num-tab">n/a</strong></span>
+        <span>Mean Latency: <strong id="m-lat" class="num-tab">n/a</strong></span>
+        <span>Mean Confidence: <strong id="m-conf" class="num-tab">n/a</strong></span>
+      </div>
+
+      <div style="overflow-x:auto; margin-top:14px;">
+        <table class="eval-table" id="bench-table" hidden>
+          <thead>
+            <tr>
+              <th>#</th><th>Condition</th><th>GT (Hb / PLT / WBC / Glu)</th><th>OCR Extracted</th><th>Exact Params</th><th>Conf</th><th>Latency</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./eval.js"></script>
+</body>
+</html>
