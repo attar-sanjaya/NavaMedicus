@@ -1,15 +1,15 @@
-const TIER1_CACHE = "navamedicus-tier1-v40";
-const TIER2_CACHE = "navamedicus-tier2-v40";
+const TIER1_CACHE = "navamedicus-tier1-v47";
+const TIER2_CACHE = "navamedicus-tier2-v47";
 
 const TIER1_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=40",
-  "./app.js?v=40",
+  "./styles.css?v=47",
+  "./app.js?v=47",
+  "./pdf_report.js",
   "./clinical_engine.js",
   "./manifest.webmanifest",
   "./assets/logo-mark-128.webp",
-  "./assets/sky-bg.webp",
   "./assets/model_weights.json",
 ];
 
@@ -17,6 +17,7 @@ const TIER2_ASSETS = [
   "./assets/extensive_tfidf_pack.json",
   "./assets/slang_lexicon.json",
   "./assets/sky-bg.webp",
+  "./assets/sky-night-bg.webp",
   "./report/main.typ",
   "./ocr_engine.js",
   "./vendor/tesseract/tesseract.min.js",

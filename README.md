@@ -4,17 +4,13 @@
 
 Built for **AI for Medicine: A Global Student Hackathon on the Future of Care**.
 
-![NavaMedicus Hero & Navigation](docs/screenshots/hero-landing.png)
-
 ---
 
 ## Interface & Visual Tour
 
-| Triage Modes & Handover | Standards & Empirical Validation |
-|---|---|
-| ![Triage Modes](docs/screenshots/modes-handover.png) | ![Standards & Validation](docs/screenshots/validation-ef.png) |
+![NavaMedicus Full App Overview — Homepage and Triage Form](docs/screenshots/interface-overview.png)
 
-![About NavaMedicus](docs/screenshots/about-footer.png)
+*Full-page view: [Landing Homepage](docs/screenshots/homepage-full.png) · [Clinical Triage Form](docs/screenshots/workspace-full.png)*
 
 ---
 

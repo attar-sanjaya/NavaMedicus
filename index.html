@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; connect-src 'self' blob: data:;">
   <meta name="theme-color" content="#146E74">
   <meta name="description" content="NavaMedicus: Salus ubique, sine rete. Offline clinical triage combining 41-condition screening, 48h NEWS2 velocity, and local lab OCR.">
   <title>NavaMedicus: Offline Clinical Triage</title>
   <link rel="icon" href="./assets/logo-mark-128.webp" type="image/webp">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=40">
+  <link rel="stylesheet" href="./styles.css?v=47">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -51,7 +51,6 @@
             <p class="ef-hero-sub" data-i18n="heroSubtitle">Run NavaMedicus symptom, vital sign, and blood lab checks directly in your browser. Anytime and anywhere, with zero internet required.</p>
             <div class="ef-hero-actions">
               <a href="#mode-choice" class="ef-pill-btn" data-i18n="heroPrimaryCta">Start your triage check</a>
-              <a href="#research-heading" class="ef-hero-link" data-i18n="heroSecondaryCta">Audit clinical evidence</a>
             </div>
             <p class="ef-hero-note">
               <strong data-i18n="safetyStrong">Pre-consultation aid, not a diagnosis.</strong>
@@ -285,6 +284,29 @@
             <button type="button" id="btn-download-tier2" class="link-action">Enable Extensive Pack (~6 MB: Free-Text NLP + OCR)</button>
           </div>
 
+          <section class="chart-section" aria-labelledby="step0-heading">
+            <h2 id="step0-heading" class="section-heading" data-i18n="step0Title">0. Patient Identity</h2>
+            <p class="section-lead" data-i18n="step0Desc">Appears on your PDF and Typst handover report and stays 100% locally in your browser.</p>
+            <div class="vitals-grid">
+              <div class="field-group field-span-2">
+                <label class="field-label" for="p-name" data-i18n="pNameLabel">Patient Full Name</label>
+                <input id="p-name" class="input-field" type="text" placeholder="Budi Santoso" autocomplete="off">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="p-dob" data-i18n="pDobLabel">Date of Birth</label>
+                <input id="p-dob" class="input-field num-tab" type="date" autocomplete="off">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="p-age" data-i18n="pAgeLabel">Age (Years)</label>
+                <input id="p-age" class="input-field num-tab" type="number" min="0" max="125" inputmode="numeric" placeholder="29" autocomplete="off">
+              </div>
+            </div>
+            <p class="quiet-meta privacy-note-line">
+              <span data-i18n="step0Privacy">Sensitive health data stays strictly on your own device (local browser storage only, 0 B uploaded).</span>
+              <a href="#terms-notice" data-i18n="termsLinkShort">Terms of Use</a>
+            </p>
+          </section>
+
           <section class="chart-section" aria-labelledby="step1-heading">
             <h2 id="step1-heading" class="section-heading" data-i18n="step1Title">I. Presenting Symptoms</h2>
             <p class="section-lead" data-i18n="step1Desc">Describe complaints in English or Indonesian, or choose from 132 clinical symptoms.</p>
@@ -461,11 +483,8 @@
               </div>
 
               <div class="summary-actions">
-                <button type="button" id="btn-print-pdf" class="btn-primary btn-full" data-i18n="printPdfBtn">Save PDF Handover</button>
-                <div class="action-split">
-                  <button type="button" id="btn-copy-summary" class="btn-secondary" data-i18n="copyBtn">Copy Summary</button>
-                  <button type="button" id="btn-download-typst" class="btn-secondary" data-i18n="downloadTypBtn">Download main.typ</button>
-                </div>
+                <button type="button" id="btn-read-pdf" class="btn-primary btn-full" data-i18n="readPdfBtn">Read PDF</button>
+                <button type="button" id="btn-download-pdf" class="btn-secondary btn-full" data-i18n="downloadPdfBtn">Download PDF</button>
                 <p id="action-feedback" class="action-feedback" role="status" aria-live="polite"></p>
               </div>
             </div>
@@ -473,8 +492,6 @@
         </aside>
       </div>
     </section>
-
-    <section class="print-only-sheet" id="print-sheet" aria-hidden="true"></section>
   </main>
 
   
@@ -518,14 +535,23 @@
         <a href="#standards-band" class="footer-link">Tier 1 PWA (&lt;200 KB)</a>
         <a href="#standards-band" class="footer-link">CSP connect-src 'self'</a>
         <a href="#handover-band" class="footer-link">Typst 0.15.1 Handover</a>
+        <a href="#terms-notice" class="footer-link" data-i18n="footerTermsLink">Terms of Use &amp; Local Privacy</a>
       </div>
     </div>
+    <details id="terms-notice" class="container footer-terms">
+      <summary data-i18n="termsSummary">Terms of Use &amp; Local Sensitive Data Notice (Stored strictly on your own device)</summary>
+      <ul>
+        <li data-i18n="termsP1">Strict local-only storage: Your identity, symptoms, vital signs, 48h logs, lab photos, and generated PDFs are stored strictly in each user's own browser storage on their own device (0 B uploaded; zero central server).</li>
+        <li data-i18n="termsP2">Your control: Use Clear all or Clear history anytime to erase local entries, especially on shared clinic or family devices.</li>
+        <li data-i18n="termsP3">Pre-consultation aid only: NavaMedicus is not a medical diagnosis. Seek emergency care immediately for chest pain, severe breathlessness, or active bleeding.</li>
+      </ul>
+    </details>
     <div class="container ef-footer-bottom">
       <span>Datasets: itachi9604, DDXPlus, MIMIC-IV-ED Demo v2.2, Mendeley Dengue, Symptom2Disease, Gretel</span>
       <span>0 B transmitted · Pre-consultation aid, not a medical diagnosis.</span>
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=40"></script>
+  <script type="module" src="./app.js?v=47"></script>
 </body>
 </html>

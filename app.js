@@ -2,9 +2,19 @@ import {
   combineTriageDecision,
   computeBMI,
 } from "./clinical_engine.js";
+import { buildClinicalReportPdfBlob } from "./pdf_report.js";
 
 const HISTORY_KEY = "navamedicus_checkin_history_v1";
-const TIER2_CACHE_NAME = "navamedicus-tier2-v40";
+const DRAFT_KEY = "navamedicus_form_draft_v1";
+const WORKSPACE_SESSION_KEY = "navamedicus_in_workspace";
+const TIER2_CACHE_NAME = "navamedicus-tier2-v47";
+// ponytail: single source of truth for auto-save, live recompute, and Clear All
+const FORM_FIELD_IDS = [
+  "p-name", "p-dob", "p-age",
+  "complaint-text", "symptom-search",
+  "v-weight", "v-height", "v-temp", "v-hr", "v-sbp", "v-dbp", "v-spo2", "v-rr",
+  "l-hb", "l-plt", "l-wbc", "l-glu",
+];
 
 const KEYWORD_SYNONYMS = {
   itching: ["itching", "gatal"],
@@ -175,7 +185,6 @@ const I18N = {
     heroTitle: "Triase klinis gratis yang berstandar dan offline.",
     heroSubtitle: "Ikuti skrining NavaMedicus untuk gejala, tanda vital, dan pembacaan hasil lab darah langsung di perangkatmu. Kapan pun dan di mana pun.",
     heroPrimaryCta: "Mulai triase klinismu sekarang",
-    heroSecondaryCta: "Lihat bukti klinis",
     safetyStrong: "Alat bantu pra-konsultasi, bukan diagnosis.",
     safetyBody: "0 B meninggalkan perangkat Anda. Segera ke IGD jika nyeri dada hebat, sesak napas berat, atau perdarahan.",
     modeHeading: "Pilih mode triasemu",
@@ -216,12 +225,24 @@ const I18N = {
     footerCol1: "Mode Triase",
     footerCol2: "Bukti & Dataset",
     footerCol3: "Teknologi Offline",
+    footerTermsLink: "Ketentuan & Privasi Data Lokal",
+    termsSummary: "Ketentuan Penggunaan & Privasi Data Medis Sensitif (Hanya tersimpan di perangkat masing-masing)",
+    termsP1: "Penyimpanan lokal masing-masing: Identitas pasien, keluhan, tanda vital, riwayat 48 jam, foto lab, dan laporan PDF hanya diproses dan disimpan di penyimpanan browser perangkat Anda sendiri (0 B diunggah; tanpa server pusat).",
+    termsP2: "Kendali penuh pengguna: Gunakan Hapus semua atau Hapus riwayat kapan saja untuk menghapus data lokal, terutama saat memakai perangkat klinik atau perangkat bersama.",
+    termsP3: "Alat bantu pra-konsultasi, bukan diagnosis medis: Segera ke IGD jika mengalami nyeri dada hebat, sesak napas berat, atau perdarahan aktif.",
     backLandingBtn: "<- Ganti Mode Triase",
     resetBtn: "Hapus semua",
     telSymptoms: "gejala",
     telNews2: "risiko vital",
     telTrend: "peringatan tren",
     telPrivacy: "diunggah",
+    step0Title: "0. Identitas Pasien",
+    step0Desc: "Ditampilkan pada laporan PDF / Typst handover Anda dan tersimpan 100% lokal di perangkat.",
+    step0Privacy: "Data medis sensitif hanya disimpan di browser perangkat Anda masing-masing (0 B diunggah).",
+    termsLinkShort: "Ketentuan Penggunaan",
+    pNameLabel: "Nama Lengkap Pasien",
+    pDobLabel: "Tanggal Lahir",
+    pAgeLabel: "Usia (Tahun)",
     step1Title: "I. Keluhan & Gejala",
     step1Desc: "Ketik keluhan dalam Bahasa Indonesia atau Inggris, atau pilih dari 132 gejala klinis.",
     complaintLabel: "Tulis keluhan singkat",
@@ -244,8 +265,8 @@ const I18N = {
     acuityKicker: "Tindakan disarankan",
     triggersHeading: "Tanda Bahaya & Sinyal Tren",
     diffHeading: "Kemungkinan Kondisi",
-    printPdfBtn: "Simpan PDF Dokter",
-    copyBtn: "Salin Ringkasan",
+    readPdfBtn: "Baca PDF",
+    downloadPdfBtn: "Download PDF",
   },
 };
 
@@ -275,10 +296,14 @@ async function init() {
   }
 
   await refreshTier2Status();
+  loadDraft();
   bindControls();
   renderSymptomSuggestions();
   renderHistory();
   recompute();
+  if (sessionStorage.getItem(WORKSPACE_SESSION_KEY) === "1") {
+    openWorkspace(state.activeMode, { silentScroll: true });
+  }
 }
 
 function registerSW() {
@@ -370,6 +395,7 @@ function updateModeLabel() {
 }
 
 function showLanding(scrollTargetId) {
+  sessionStorage.removeItem(WORKSPACE_SESSION_KEY);
   $("landing-view").hidden = false;
   $("workspace-view").hidden = true;
   if ($("closing-cta-band")) $("closing-cta-band").hidden = false;
@@ -380,13 +406,15 @@ function showLanding(scrollTargetId) {
   }
 }
 
-function openWorkspace(mode) {
+function openWorkspace(mode, { silentScroll = false } = {}) {
   state.activeMode = mode;
+  sessionStorage.setItem(WORKSPACE_SESSION_KEY, "1");
+  saveDraft();
   updateModeLabel();
   $("landing-view").hidden = true;
   $("workspace-view").hidden = false;
   if ($("closing-cta-band")) $("closing-cta-band").hidden = true;
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!silentScroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function setTier2UIReady(ready) {
@@ -499,6 +527,10 @@ function bindControls() {
     e.preventDefault();
     showLanding("about-band");
   });
+  document.querySelectorAll('a[href="#terms-notice"]').forEach((a) => {
+    a.addEventListener("click", () => { if ($("terms-notice")) $("terms-notice").open = true; });
+  });
+
   $("btn-back-landing").addEventListener("click", () => showLanding("mode-choice"));
 
   $("btn-enter-quick").addEventListener("click", () => openWorkspace("quick"));
@@ -512,9 +544,16 @@ function bindControls() {
 
   $("btn-theme").addEventListener("click", (e) => {
     const html = document.documentElement;
-    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    html.setAttribute("data-theme", next);
-    e.currentTarget.setAttribute("aria-pressed", String(next === "dark"));
+    const btn = e.currentTarget;
+    const apply = () => {
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      btn.setAttribute("aria-pressed", String(next === "dark"));
+    };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // ponytail: native View Transitions API fades whole page + sky photos; fallback skips cleanly
+    if (!reduce && document.startViewTransition) document.startViewTransition(apply);
+    else apply();
   });
 
   $("btn-text-size").addEventListener("click", (e) => {
@@ -527,17 +566,25 @@ function bindControls() {
   $("symptom-search").addEventListener("input", renderSymptomSuggestions);
   $("btn-download-tier2").addEventListener("click", triggerTier2Download);
   $("btn-match-text").addEventListener("click", matchComplaintText);
+  const syncAgeFromDob = () => {
+    const yrs = calcAgeFromDob($("p-dob").value);
+    if (yrs !== "") $("p-age").value = yrs;
+  };
+  $("p-dob").addEventListener("input", syncAgeFromDob);
+  $("p-dob").addEventListener("change", () => {
+    syncAgeFromDob();
+    recompute();
+  });
   $("complaint-text").addEventListener("input", (e) => {
     const el = e.currentTarget;
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
-    recompute();
   });
   $("complaint-text").addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") matchComplaintText();
   });
 
-  ["v-weight", "v-height", "v-temp", "v-hr", "v-sbp", "v-dbp", "v-spo2", "v-rr", "l-hb", "l-plt", "l-wbc", "l-glu"].forEach((id) => {
+  FORM_FIELD_IDS.forEach((id) => {
     $(id).addEventListener("input", recompute);
   });
 
@@ -561,37 +608,67 @@ function bindControls() {
 
   $("btn-reset").addEventListener("click", resetAll);
 
-  $("btn-print-pdf").addEventListener("click", () => {
-    populatePrintSheet();
-    window.print();
-  });
+  function buildCurrentPdfBlob() {
+    const pt = formatPatientMeta(state.lastAssessment?.patient);
+    return buildClinicalReportPdfBlob(state.lastAssessment, {
+      tier2Ready: state.tier2Ready,
+      patientName: pt.name,
+      patientAge: pt.age,
+      patientDob: pt.dob,
+    });
+  }
 
-  $("btn-copy-summary").addEventListener("click", async () => {
-    const summary = formatTextSummary(state.lastAssessment);
+  function openInlinePdfDialog(blobUrl) {
+    let dlg = document.getElementById("nm-pdf-dialog");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "nm-pdf-dialog";
+      dlg.style.cssText = "width:min(96vw,960px);height:90vh;padding:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;";
+      dlg.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#103048;color:#fff;font-size:14px;"><strong>NavaMedicus Clinical Report (PDF)</strong><button type="button" id="nm-pdf-close" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:4px 10px;cursor:pointer;">Close</button></div><iframe id="nm-pdf-frame" title="NavaMedicus PDF Viewer" style="width:100%;height:calc(100% - 42px);border:0;"></iframe>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector("#nm-pdf-close").addEventListener("click", () => dlg.close());
+    }
+    dlg.querySelector("#nm-pdf-frame").src = blobUrl;
+    dlg.showModal();
+  }
+
+  $("btn-read-pdf").addEventListener("click", async () => {
+    // ponytail: open tab synchronously inside user gesture so Chrome opens its native PDF tab; fallback to native <dialog> if popups are blocked
+    const previewWin = window.open("", "_blank");
+    if (previewWin) {
+      previewWin.document.title = "NavaMedicus Clinical Report (PDF)";
+      previewWin.document.body.innerHTML = "<p style='font-family:Candara,sans-serif;padding:24px;color:#103048;'>Generating offline PDF report...</p>";
+    }
     try {
-      await navigator.clipboard.writeText(summary);
-      setFeedback("Doctor handover summary copied.");
-    } catch {
-      setFeedback("Clipboard unavailable. Use Save / Print PDF instead.");
+      setFeedback(state.lang === "id" ? "Menyiapkan PDF..." : "Generating PDF...");
+      const url = URL.createObjectURL(await buildCurrentPdfBlob());
+      if (previewWin && !previewWin.closed) {
+        previewWin.location.replace(url);
+      } else {
+        openInlinePdfDialog(url);
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      setFeedback(state.lang === "id" ? "PDF dibuka di viewer browser." : "PDF opened in browser viewer.");
+    } catch (err) {
+      if (previewWin && !previewWin.closed) previewWin.close();
+      setFeedback(`Failed to generate PDF: ${err?.message || err}`);
     }
   });
 
-  $("btn-download-typst").addEventListener("click", async () => {
+  $("btn-download-pdf").addEventListener("click", async () => {
     try {
-      const src = await generateTypstSource(state.lastAssessment);
-      if (!src) return;
-      const blob = new Blob([src], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
+      setFeedback(state.lang === "id" ? "Menyiapkan PDF..." : "Generating PDF...");
+      const url = URL.createObjectURL(await buildCurrentPdfBlob());
       const a = document.createElement("a");
       a.href = url;
-      a.download = "main.typ";
+      a.download = "NavaMedicus_Clinical_Report.pdf";
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
-      setFeedback("Generated standalone main.typ from your current form inputs.");
-    } catch {
-      setFeedback("Unable to load Typst template offline right now. Use Save PDF Handover.");
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setFeedback(state.lang === "id" ? "NavaMedicus_Clinical_Report.pdf diunduh." : "Downloaded NavaMedicus_Clinical_Report.pdf.");
+    } catch (err) {
+      setFeedback(`Failed to download PDF: ${err?.message || err}`);
     }
   });
 }
@@ -883,6 +960,11 @@ function recompute() {
   assessment.selectedSymptoms = selected;
   assessment.vitals = vitals;
   assessment.labs = labs;
+  assessment.patient = {
+    name: $("p-name").value.trim(),
+    dob: $("p-dob").value.trim(),
+    age: $("p-age").value.trim(),
+  };
   assessment.complaintText = $("complaint-text").value.trim();
   assessment.nlpSummary = state.tfidfPack ? scoreFreeTextTier2(assessment.complaintText).map((r) => `${r.disease} (${Math.round(r.prob * 100)}%)`).join(" · ") : "";
   assessment.historySnapshot = [...state.history].slice(-5);
@@ -893,6 +975,7 @@ function recompute() {
   $("tel-news2").textContent = String(assessment.news2.score);
   $("tel-trend").textContent = String(assessment.velocity.reasons.length);
 
+  saveDraft();
   renderTriageSummary(assessment);
 }
 
@@ -988,6 +1071,76 @@ function saveCurrentCheckin() {
   renderHistory();
   recompute();
   setFeedback("Check-in saved locally in browser storage.");
+}
+
+function calcAgeFromDob(dobStr) {
+  if (!dobStr) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dobStr);
+  if (!m) return "";
+  const [y, mo, d] = [Number(m[1]), Number(m[2]) - 1, Number(m[3])];
+  const now = new Date();
+  let yrs = now.getFullYear() - y;
+  if (now.getMonth() < mo || (now.getMonth() === mo && now.getDate() < d)) yrs--;
+  return yrs >= 0 && yrs <= 125 ? String(yrs) : "";
+}
+
+function formatPatientMeta(p) {
+  const dob = p?.dob ? (() => {
+    const dt = new Date(`${p.dob}T00:00:00`);
+    return Number.isNaN(dt.getTime()) ? p.dob : dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  })() : "-";
+  return {
+    name: p?.name || "Not provided",
+    age: p?.age ? `${p.age} Years` : "-",
+    dob,
+  };
+}
+
+function saveDraft() {
+  try {
+    const fields = {};
+    for (const id of FORM_FIELD_IDS) {
+      if ($(id)) fields[id] = $(id).value;
+    }
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      fields,
+      selected: [...state.selectedSymptoms],
+      dismissed: [...state.askedDismissed],
+      ocrRawExcerpt: state.ocrRawExcerpt,
+      activeMode: state.activeMode,
+    }));
+  } catch {
+    
+  }
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return;
+    const draft = JSON.parse(raw);
+    if (draft.fields) {
+      for (const id of FORM_FIELD_IDS) {
+        if ($(id) && typeof draft.fields[id] === "string") $(id).value = draft.fields[id];
+      }
+      const ct = $("complaint-text");
+      if (ct && ct.value) {
+        ct.style.height = "auto";
+        ct.style.height = `${ct.scrollHeight}px`;
+      }
+    }
+    if (Array.isArray(draft.selected)) state.selectedSymptoms = new Set(draft.selected);
+    if (Array.isArray(draft.dismissed)) state.askedDismissed = new Set(draft.dismissed);
+    if (typeof draft.ocrRawExcerpt === "string" && draft.ocrRawExcerpt) {
+      state.ocrRawExcerpt = draft.ocrRawExcerpt;
+      if ($("ocr-raw-text")) $("ocr-raw-text").textContent = draft.ocrRawExcerpt;
+    }
+    if (draft.activeMode === "quick" || draft.activeMode === "full") {
+      state.activeMode = draft.activeMode;
+    }
+  } catch {
+    
+  }
 }
 
 function loadHistory() {
@@ -1099,7 +1252,7 @@ function resetAll() {
   state.selectedSymptoms.clear();
   state.askedDismissed.clear();
   state.ocrRawExcerpt = "";
-  ["complaint-text", "symptom-search", "v-weight", "v-height", "v-temp", "v-hr", "v-sbp", "v-dbp", "v-spo2", "v-rr", "l-hb", "l-plt", "l-wbc", "l-glu"].forEach((id) => {
+  FORM_FIELD_IDS.forEach((id) => {
     $(id).value = "";
   });
   $("complaint-text").style.height = "";
@@ -1109,109 +1262,9 @@ function resetAll() {
   $("ocr-raw-text").textContent = "No lab image scanned yet.";
   $("ocr-warning").hidden = true;
   $("ocr-status-row").hidden = true;
+  localStorage.removeItem(DRAFT_KEY);
   renderSymptomSuggestions();
   recompute();
-}
-
-function formatTextSummary(a) {
-  if (!a) return "";
-  return [
-    "NavaMedicus Pre-Consultation Triage Summary (Not a Diagnosis)",
-    `Priority: ${a.tier.toUpperCase()} | NEWS2: ${a.news2.score}`,
-    `Symptoms: ${a.selectedSymptoms.map(formatSymName).join(", ") || "None"}`,
-    `Differentials: ${a.abstained ? "Withheld (insufficient symptoms)" : a.topDifferentials.map((d) => `${d.disease} (${Math.round(d.prob * 100)}%)`).join(", ")}`,
-    `Vitals: Temp ${a.vitals.tempC || "-"}C, HR ${a.vitals.hr || "-"} bpm, BP ${a.vitals.sbp || "-"}/${a.vitals.dbp || "-"}, SpO2 ${a.vitals.spo2 || "-"}%`,
-    `Labs: Hb ${a.labs.hb || "-"}, PLT ${a.labs.plt || "-"}, WBC ${a.labs.wbc || "-"}, Glu ${a.labs.glucose || "-"}`,
-    `Triggers: ${a.reasons.join("; ") || "None"}`,
-  ].join("\n");
-}
-
-function escHtml(s) {
-  return String(s ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function escTypstStr(s) {
-  return String(s ?? "")
-    .replaceAll("\\", "\\\\")
-    .replaceAll('"', '\\"')
-    .replace(/\r?\n/g, " ");
-}
-
-async function generateTypstSource(a) {
-  if (!a) return "";
-  const resp = await fetch("./report/main.typ");
-  if (!resp.ok) throw new Error("Failed to fetch report/main.typ");
-  let tpl = await resp.text();
-  const logoSvg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#103048'/><path d='M18 46V18h7l14 19V18h7v28h-7L25 27v19z' fill='#30B0B0'/><path d='M45 10h6v6h6v6h-6v6h-6v-6h-6v-6h6z' fill='#FFFFFF'/></svg>";
-  tpl = tpl.replace('image("../assets/logo-mark-128.webp", width: 30pt)', `image(bytes("${logoSvg}"), format: "svg", width: 28pt)`);
-  const nowStr = new Date().toLocaleString();
-  const modeLabel = state.tier2Ready ? "Tier 1 (<200 KB) + Tier 2 Extensive Pack" : "Tier 1 Quick Offline Mode (<200 KB)";
-  const urgencyLabel = a.tier === "urgent" ? "URGENT: SEEK ER CARE" : a.tier === "prompt" ? "PROMPT CLINIC VISIT" : "ROUTINE MONITOR";
-  const bmiStr = a.bmi ? `${a.bmi.bmi} (${a.bmi.category})` : "n/a";
-  const bpStr = a.vitals.sbp || a.vitals.dbp ? `${a.vitals.sbp || "-"}/${a.vitals.dbp || "-"}` : "n/a";
-  const diffsTuple = a.abstained ? "()" : `(${a.topDifferentials.map((d) => `("${escTypstStr(d.disease)}", "${Math.round(d.prob * 100)}%")`).join(", ")},)`;
-  const triggersTuple = a.reasons.length ? `(${a.reasons.map((r) => `"${escTypstStr(r)}"`).join(", ")},)` : "()";
-  const histRows = (a.historySnapshot || []).map((h) => {
-    const dt = new Date(h.timestamp).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    return `("${escTypstStr(dt)}", "${escTypstStr(h.vitals?.tempC || "-")} C", "${escTypstStr(h.vitals?.hr || "-")} bpm", "${escTypstStr(h.vitals?.spo2 || "-")}%", "${escTypstStr(h.labs?.plt || "-")} /uL")`;
-  });
-  const callArgs = `#triage_report(
-  generated_at: "${escTypstStr(nowStr)}",
-  mode_label: "${escTypstStr(modeLabel)}",
-  urgency_tier: "${escTypstStr(urgencyLabel)}",
-  news2_score: ${a.news2.score},
-  bmi_text: "${escTypstStr(bmiStr)}",
-  complaint_text: "${escTypstStr(a.complaintText || "Not provided")}",
-  symptoms: "${escTypstStr(a.selectedSymptoms.map(formatSymName).join(", ") || "None recorded")}",
-  nlp_summary: "${escTypstStr(a.nlpSummary || "")}",
-  differentials: ${diffsTuple},
-  vitals: (weight: "${escTypstStr(a.vitals.weightKg || "n/a")}", height: "${escTypstStr(a.vitals.heightCm || "n/a")}", temp: "${escTypstStr(a.vitals.tempC || "n/a")}", hr: "${escTypstStr(a.vitals.hr || "n/a")}", bp: "${escTypstStr(bpStr)}", spo2: "${escTypstStr(a.vitals.spo2 || "n/a")}", rr: "${escTypstStr(a.vitals.rr || "n/a")}"),
-  labs: (hb: "${escTypstStr(a.labs.hb || "n/a")}", plt: "${escTypstStr(a.labs.plt || "n/a")}", wbc: "${escTypstStr(a.labs.wbc || "n/a")}", glucose: "${escTypstStr(a.labs.glucose || "n/a")}"),
-  triggers: ${triggersTuple},
-  history_rows: ${histRows.length ? `(${histRows.join(", ")},)` : "()"},
-  ocr_excerpt: "${escTypstStr(a.ocrRawExcerpt || "No lab image scanned; values manually entered or empty.")}",
-  abstained: ${a.abstained ? "true" : "false"},
-)`;
-  return tpl.replace(/#triage_report\(\)\s*$/, `${callArgs}\n`);
-}
-
-function populatePrintSheet() {
-  const a = state.lastAssessment;
-  if (!a) return;
-  const nowStr = new Date().toLocaleString();
-  const modeLabel = state.tier2Ready
-    ? "Tier 1 (<200 KB) + Tier 2 Extensive Pack"
-    : "Tier 1 Quick Offline Mode (<200 KB)";
-  const urgencyLabel =
-    a.tier === "urgent"
-      ? "URGENT: SEEK ER CARE"
-      : a.tier === "prompt"
-        ? "PROMPT CLINIC VISIT"
-        : "ROUTINE MONITOR";
-  const bpStr = a.vitals.sbp || a.vitals.dbp ? `${a.vitals.sbp || "-"}/${a.vitals.dbp || "-"}` : "n/a";
-  const bmiStr = a.bmi ? `${a.bmi.bmi} (${a.bmi.category})` : "n/a";
-  const histRows = (a.historySnapshot || [])
-    .map((h) => {
-      const dt = new Date(h.timestamp).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-      return `<tr><td>${escHtml(dt)}</td><td>${escHtml(h.vitals?.tempC || "-")} C</td><td>${escHtml(h.vitals?.hr || "-")} bpm</td><td>${escHtml(h.vitals?.spo2 || "-")}%</td><td>${escHtml(h.labs?.plt || "-")} /uL</td></tr>`;
-    })
-    .join("");
-
-  $("print-sheet").innerHTML = `<div class="print-header"><div class="print-brand-wrap"><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#103048"/><path d="M18 46V18h7l14 19V18h7v28h-7L25 27v19z" fill="#30B0B0"/><path d="M45 10h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#FFFFFF"/></svg><div><div class="print-title">Nava<span>Medicus</span> <em style="font-size:8.5pt;font-weight:400;color:#52606D;margin-left:6pt;">Salus ubique, sine rete.</em></div><div class="print-subtitle">PRE-CONSULTATION CLINICAL HANDOVER</div></div></div><div class="print-meta"><div>Generated locally (0 B transmitted)</div><div><strong style="color:#103048;">${escHtml(nowStr)}</strong></div><div>${escHtml(modeLabel)}</div></div></div>
-<div class="print-callout tier-${escHtml(a.tier)}"><div><div style="font-size:7.5pt;font-weight:700;letter-spacing:0.06em;">RECOMMENDED TRIAGE PRIORITY</div><div style="font-size:12.5pt;font-weight:700;">${escHtml(urgencyLabel)}</div></div><div style="text-align:right;color:#1D1D1F;"><div><strong style="color:#103048;">NEWS2 Score: ${a.news2.score}</strong></div><div>BMI: ${escHtml(bmiStr)}</div></div></div>
-<div class="print-sec-title">1. Presenting Complaint &amp; Symptom Screening</div>
-<div class="print-soft-card"><div class="print-mini-label">FREE-TEXT COMPLAINT</div><div>${escHtml(a.complaintText || "Not provided")}</div><div class="print-mini-label">RECORDED STRUCTURED SYMPTOMS (${a.selectedSymptoms.length})</div><div>${escHtml(a.selectedSymptoms.map(formatSymName).join(", ") || "None recorded")}</div>${a.nlpSummary ? `<div class="print-mini-label">TIER 2 TF-IDF NLP HINT</div><div>${escHtml(a.nlpSummary)}</div>` : ""}</div>
-<div class="print-two-col"><div><div class="print-sec-title">2. Vital Signs (WHO / NEWS2)</div><table class="print-table"><thead><tr><th>Parameter</th><th>Measured</th><th>Reference</th></tr></thead><tbody><tr><td>Temp</td><td>${escHtml(a.vitals.tempC || "n/a")} C</td><td>36.1 - 37.8 C</td></tr><tr><td>Pulse (HR)</td><td>${escHtml(a.vitals.hr || "n/a")} bpm</td><td>51 - 90 bpm</td></tr><tr><td>BP</td><td>${escHtml(bpStr)} mmHg</td><td>111 - 139 sys</td></tr><tr><td>SpO2</td><td>${escHtml(a.vitals.spo2 || "n/a")} %</td><td>&gt;= 96 %</td></tr><tr><td>Resp. Rate</td><td>${escHtml(a.vitals.rr || "n/a")} /min</td><td>12 - 20 /min</td></tr><tr><td>Wt / Ht</td><td>${escHtml(a.vitals.weightKg || "n/a")} kg / ${escHtml(a.vitals.heightCm || "n/a")} cm</td><td>BMI ${escHtml(bmiStr)}</td></tr></tbody></table></div><div><div class="print-sec-title">3. Verified Lab Results</div><table class="print-table"><thead><tr><th>Assay</th><th>Verified</th><th>Alert Gate</th></tr></thead><tbody><tr><td>Hemoglobin</td><td>${escHtml(a.labs.hb || "n/a")} g/dL</td><td>&lt; 10.0 critical</td></tr><tr><td>Platelets</td><td>${escHtml(a.labs.plt || "n/a")} /uL</td><td>&lt; 100k urgent</td></tr><tr><td>WBC</td><td>${escHtml(a.labs.wbc || "n/a")} /uL</td><td>&lt; 4k or &gt; 15k</td></tr><tr><td>Glucose</td><td>${escHtml(a.labs.glucose || "n/a")} mg/dL</td><td>&lt; 70 or &gt;= 250</td></tr></tbody></table></div></div>
-<div class="print-two-col"><div><div class="print-sec-title">4. Clinical Red Flags &amp; 48h Velocity</div><div class="print-outline-box"><ul>${(a.reasons.length ? a.reasons : ["No acute vital, lab, or 48h deterioration alerts triggered."]).map((r) => `<li>${escHtml(r)}</li>`).join("")}</ul></div></div><div><div class="print-sec-title">5. Differential Screening</div><div class="print-outline-box">${a.abstained ? "<strong>Honest Abstention Active:</strong> Input symptoms are too sparse or ambiguous for differential ranking. Evaluate clinically." : a.topDifferentials.map((d) => `<div style="display:flex;justify-content:space-between;margin-bottom:2pt;"><strong>${escHtml(d.disease)}</strong><span>${Math.round(d.prob * 100)}%</span></div>`).join("")}</div></div></div>
-${histRows ? `<div class="print-sec-title">6. 48-Hour Trajectory Log (Local Check-Ins)</div><table class="print-table"><thead><tr><th>Timestamp</th><th>Temp</th><th>Pulse</th><th>SpO2</th><th>Platelets</th></tr></thead><tbody>${histRows}</tbody></table>` : ""}
-<div class="print-sec-title">7. Verbatim Lab OCR Transcript (Human-Verified)</div>
-<div class="print-ocr-box">${escHtml(a.ocrRawExcerpt || "No lab image scanned; values manually entered or empty.")}</div>
-<div class="print-honesty"><strong>Clinical Honesty Notice:</strong> Generated 100% locally in-browser (<code>connect-src 'self'</code>) for pre-consultation prioritization. Differential screening uses a deduplicated closed-set model (41 conditions) and cannot rule out urgent diagnoses outside its training scope.</div>
-<div class="print-signoff"><div>Reviewed by clinician: <span class="print-sign-line"></span></div><div>Date / Time / Signature: <span class="print-sign-line"></span></div></div>`;
 }
 
 function setFeedback(msg) {
